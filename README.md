@@ -36,3 +36,4 @@ ORD001,2026-12-01,Laptop,Electronics,South,2,45000,38000
 ```
 python manage.py test dashboard
 ```
+**Live demo:** https://sales-analytics-dashboard-bck1.onrender.com
