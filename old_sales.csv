@@ -1,0 +1,7 @@
+order_id,order_date,product,category,region,quantity,unit_price,cost
+ORD101,2026-09-10,Laptop,Electronics,South,2,45000,38000
+ORD102,2026-09-18,Chair,Furniture,North,10,3000,2000
+ORD103,2026-10-08,Phone,Electronics,East,5,20000,16000
+ORD104,2026-10-22,Desk,Furniture,West,5,7000,5000
+ORD105,2026-11-05,Monitor,Electronics,West,10,12000,9500
+ORD106,2026-11-19,Laptop,Electronics,South,3,45000,38000

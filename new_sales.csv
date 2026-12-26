@@ -1,0 +1,5 @@
+order_id,order_date,product,category,region,quantity,unit_price,cost
+ORD004,2026-12-12,Desk,Furniture,East,4,7000,5000
+ORD005,2026-12-15,Monitor,Electronics,West,6,12000,9500
+ORD006,2026-12-18,Notebook,Stationery,North,50,60,40
+ORD007,2026-12-20,Phone,Electronics,East,2,20000,16000

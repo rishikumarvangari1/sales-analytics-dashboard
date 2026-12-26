@@ -1,0 +1,149 @@
+import pandas as pd
+from django.contrib.auth.decorators import login_required
+from django.db.models import DecimalField, F, Sum
+from django.shortcuts import redirect, render
+from django.db.models.functions import TruncMonth
+
+from .forms import FilterForm, UploadFileForm
+from .models import Dataset, Sale
+
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
+
+from django.http import HttpResponse
+from openpyxl import Workbook
+
+
+@login_required(login_url='/login/')
+def home(request):
+    money = DecimalField(max_digits=14, decimal_places=2)
+    sales = Sale.objects.filter(dataset__user=request.user)
+
+    filter_form = FilterForm(request.GET or None)
+
+    if filter_form.is_valid():
+        data = filter_form.cleaned_data
+        if data['start']:
+            sales = sales.filter(order_date__gte=data['start'])
+        if data['end']:
+            sales = sales.filter(order_date__lte=data['end'])
+        if data['region']:
+            sales = sales.filter(region__iexact=data['region'])
+        if data['category']:
+            sales = sales.filter(category__iexact=data['category'])
+
+    totals = sales.aggregate(
+        revenue=Sum(F('quantity') * F('unit_price'), output_field=money, default=0),
+        profit=Sum(F('quantity') * (F('unit_price') - F('cost')), output_field=money, default=0),
+        units=Sum('quantity', default=0),
+    )
+
+    by_region = (
+        sales.values('region')
+        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
+        .order_by('region')
+    )
+    totals['region_labels'] = [row['region'] for row in by_region]
+    totals['region_values'] = [float(row['total']) for row in by_region]
+
+    by_category = (
+        sales.values('category')
+        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
+        .order_by('category')
+    )
+    totals['category_labels'] = [row['category'] for row in by_category]
+    totals['category_values'] = [float(row['total']) for row in by_category]
+
+    totals['top_products'] = (
+        sales.values('product')
+        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
+        .order_by('-total')[:10]
+    )
+
+    by_month = (
+        sales.annotate(month=TruncMonth('order_date'))
+        .values('month')
+        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
+        .order_by('month')
+    )
+    totals['month_labels'] = [row['month'].strftime('%b %Y') for row in by_month]
+    totals['month_values'] = [float(row['total']) for row in by_month]
+
+    totals['filter_form'] = filter_form
+
+    return render(request, 'dashboard/home.html', totals)
+
+
+@login_required(login_url='/login/')
+def upload_file(request):
+    form = UploadFileForm(request.POST or None, request.FILES or None)
+    error = None
+    columns = ['order_id', 'order_date', 'product', 'category',
+               'region', 'quantity', 'unit_price', 'cost']
+
+    if request.method == 'POST' and form.is_valid():
+        file = form.cleaned_data['file']
+        try:
+            df = pd.read_csv(file, dtype={'order_id': str})
+            df = df[columns].dropna().drop_duplicates()
+            df['order_date'] = pd.to_datetime(df['order_date'], format='%Y-%m-%d', errors='coerce')
+            for column in ['quantity', 'unit_price', 'cost']:
+                df[column] = pd.to_numeric(df[column], errors='coerce')
+            df = df.dropna()
+            df = df[(df['quantity'] > 0) & (df['unit_price'] >= 0) & (df['cost'] >= 0)]
+        except (KeyError, ValueError):
+            error = 'Could not read the file. Check that it is a CSV with the right columns.'
+        else:
+            dataset = Dataset.objects.create(user=request.user, file_name=file.name)
+            Sale.objects.bulk_create(
+                [Sale(dataset=dataset, **row) for row in df.to_dict('records')]
+            )
+            return redirect('home')
+
+    return render(request, 'dashboard/upload.html', {'form': form, 'error': error})
+
+def register(request):
+    form = UserCreationForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect('home')
+
+    return render(request, 'dashboard/register.html', {'form': form})
+
+@login_required
+def export_excel(request):
+    sales = Sale.objects.filter(dataset__user=request.user).order_by('order_date')
+
+    filter_form = FilterForm(request.GET)
+    if filter_form.is_valid():
+        data = filter_form.cleaned_data
+        if data['start']:
+            sales = sales.filter(order_date__gte=data['start'])
+        if data['end']:
+            sales = sales.filter(order_date__lte=data['end'])
+        if data['region']:
+            sales = sales.filter(region__iexact=data['region'])
+        if data['category']:
+            sales = sales.filter(category__iexact=data['category'])
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'Sales'
+    ws.append(['Order ID', 'Date', 'Product', 'Category', 'Region',
+               'Quantity', 'Unit Price', 'Cost'])
+
+    for sale in sales:
+        ws.append([sale.order_id, sale.order_date, sale.product, sale.category,
+                   sale.region, sale.quantity, sale.unit_price, sale.cost])
+        for cell in ws[ws.max_row]:
+            if cell.data_type == 'f':
+                cell.data_type = 's'
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = 'attachment; filename="sales_report.xlsx"'
+    wb.save(response)
+    return response
