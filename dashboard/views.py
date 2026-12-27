@@ -78,6 +78,17 @@ def home(request):
 
     totals['filter_form'] = filter_form
 
+    by_category_profit = sales.values('category').annotate(total=profit_sum).order_by('category')
+    totals['profit_category_values'] = [float(row['total']) for row in by_category_profit]
+
+    totals['units_by_product'] = (
+        sales.values('product').annotate(total=Sum('quantity')).order_by('-total')
+    )
+
+    months = list(by_month)
+    totals['best_month'] = max(months, key=lambda row: row['total'], default=None)
+    totals['worst_month'] = min(months, key=lambda row: row['total'], default=None)
+
     return render(request, 'dashboard/home.html', totals)
 
 

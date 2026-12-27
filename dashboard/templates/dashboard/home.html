@@ -167,6 +167,70 @@
     </script>
 
     <div class="card p-3 mb-4">
+        <h4>Profit by Category</h4>
+        <canvas id="profitCategoryChart"></canvas>
+    </div>
+
+    {{ profit_category_values|json_script:"profit-category-values" }}
+
+    <script>
+        new Chart(document.getElementById('profitCategoryChart'), {
+            type: 'bar',
+            data: {
+                labels: JSON.parse(document.getElementById('category-labels').textContent),
+                datasets: [{
+                    label: 'Profit (₹)',
+                    data: JSON.parse(document.getElementById('profit-category-values').textContent)
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+
+    <div class="card p-3 mb-4">
+        <h4>Units Sold by Product</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Units</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in units_by_product %}
+                    <tr>
+                        <td>{{ item.product }}</td>
+                        <td>{{ item.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No sales found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if best_month %}
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3 mb-4">
+                <p>Best Month</p>
+                <h2>{{ best_month.month|date:"M Y" }}</h2>
+                <p>₹{{ best_month.total|floatformat:"0g" }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 mb-4">
+                <p>Worst Month</p>
+                <h2>{{ worst_month.month|date:"M Y" }}</h2>
+                <p>₹{{ worst_month.total|floatformat:"0g" }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card p-3 mb-4">
         <h4>Monthly Sales Trend</h4>
         <canvas id="monthChart"></canvas>
     </div>
