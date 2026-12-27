@@ -3,23 +3,23 @@
 {% block content %}
     <h1>Sales Overview</h1>
 
-        <a class="btn btn-success" href="{% url 'export' %}?{{ request.GET.urlencode }}">Export to Excel</a>
+    <a class="btn btn-success" href="{% url 'export' %}?{{ request.GET.urlencode }}">Export to Excel</a>
 
-        <form method="get" class="card p-3 mt-3">
-            <div class="row">
-                {% for field in filter_form %}
-                    <div class="col-md-3 mb-2">
-                        {{ field.label_tag }}
-                        {{ field }}
-                        {{ field.errors }}
-                    </div>
-                {% endfor %}
-            </div>
-            <div>
-                <button type="submit" class="btn btn-primary">Apply</button>
-                <a href="{% url 'home' %}" class="btn btn-secondary">Clear</a>
-            </div>
-        </form>
+    <form method="get" class="card p-3 mt-3">
+        <div class="row">
+            {% for field in filter_form %}
+                <div class="col-md-3 mb-2">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a href="{% url 'home' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
 
     <div class="row mt-4">
         <div class="col-md-4">
@@ -42,7 +42,22 @@
         </div>
     </div>
 
-        <div class="card p-3 mt-3">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <p>Profit Margin</p>
+                <h2>{{ profit_margin|floatformat:1 }}%</h2>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <p>Avg Revenue per Unit</p>
+                <h2>₹{{ avg_unit_revenue|floatformat:"0g" }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-3">
         <h4>Revenue by Region</h4>
         <canvas id="regionChart"></canvas>
     </div>
@@ -51,18 +66,18 @@
     {{ region_values|json_script:"region-values" }}
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script>
-            const labels = JSON.parse(document.getElementById('region-labels').textContent);
-            const values = JSON.parse(document.getElementById('region-values').textContent);
+    <script>
+        const labels = JSON.parse(document.getElementById('region-labels').textContent);
+        const values = JSON.parse(document.getElementById('region-values').textContent);
 
-            new Chart(document.getElementById('regionChart'), {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{ label: 'Revenue (₹)', data: values }]
-                }
-            });
-        </script>
+        new Chart(document.getElementById('regionChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{ label: 'Revenue (₹)', data: values }]
+            }
+        });
+    </script>
 
     <div class="card p-3 mt-3 mb-4 mx-auto" style="max-width: 450px;">
         <h4>Revenue by Category</h4>
@@ -106,8 +121,53 @@
         </table>
     </div>
 
-        <div class="card p-3 mb-4">
-            <h4>Monthly Sales Trend</h4>
+    <div class="card p-3 mb-4">
+        <h4>Bottom Products</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in bottom_products %}
+                    <tr>
+                        <td>{{ item.product }}</td>
+                        <td>₹{{ item.total|floatformat:"0g" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2">No sales found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card p-3 mb-4">
+        <h4>Profit by Region</h4>
+        <canvas id="profitChart"></canvas>
+    </div>
+
+    {{ profit_region_values|json_script:"profit-region-values" }}
+
+    <script>
+        new Chart(document.getElementById('profitChart'), {
+            type: 'bar',
+            data: {
+                labels: JSON.parse(document.getElementById('region-labels').textContent),
+                datasets: [{
+                    label: 'Profit (₹)',
+                    data: JSON.parse(document.getElementById('profit-region-values').textContent)
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+
+    <div class="card p-3 mb-4">
+        <h4>Monthly Sales Trend</h4>
         <canvas id="monthChart"></canvas>
     </div>
 

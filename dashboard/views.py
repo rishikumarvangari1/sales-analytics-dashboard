@@ -1,26 +1,19 @@
 import pandas as pd
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.db.models import DecimalField, F, Sum
 from django.shortcuts import redirect, render
 from django.db.models.functions import TruncMonth
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from openpyxl import Workbook
 
 from .forms import FilterForm, UploadFileForm
 from .models import Dataset, Sale
 
-from django.contrib.auth import login
-from django.contrib.auth.forms import UserCreationForm
 
-from django.http import HttpResponse
-from openpyxl import Workbook
-
-
-@login_required(login_url='/login/')
-def home(request):
-    money = DecimalField(max_digits=14, decimal_places=2)
-    sales = Sale.objects.filter(dataset__user=request.user)
-
-    filter_form = FilterForm(request.GET or None)
-
+def apply_filters(sales, filter_form):
     if filter_form.is_valid():
         data = filter_form.cleaned_data
         if data['start']:
@@ -31,39 +24,53 @@ def home(request):
             sales = sales.filter(region__iexact=data['region'])
         if data['category']:
             sales = sales.filter(category__iexact=data['category'])
+    return sales
+
+
+@login_required
+def home(request):
+    money = DecimalField(max_digits=14, decimal_places=2)
+    revenue_sum = Sum(F('quantity') * F('unit_price'), output_field=money, default=0)
+
+    filter_form = FilterForm(request.GET or None)
+    sales = apply_filters(Sale.objects.filter(dataset__user=request.user), filter_form)
 
     totals = sales.aggregate(
-        revenue=Sum(F('quantity') * F('unit_price'), output_field=money, default=0),
+        revenue=revenue_sum,
         profit=Sum(F('quantity') * (F('unit_price') - F('cost')), output_field=money, default=0),
         units=Sum('quantity', default=0),
     )
 
-    by_region = (
-        sales.values('region')
-        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
-        .order_by('region')
-    )
+    # Average order value and profit margin
+    orders = sales.values('order_id').distinct().count()
+    totals['avg_order_value'] = totals['revenue'] / orders if orders else 0
+    totals['profit_margin'] = totals['profit'] / totals['revenue'] * 100 if totals['revenue'] else 0
+    totals['avg_unit_revenue'] = totals['revenue'] / totals['units'] if totals['units'] else 0
+    
+    by_region = sales.values('region').annotate(total=revenue_sum).order_by('region')
     totals['region_labels'] = [row['region'] for row in by_region]
     totals['region_values'] = [float(row['total']) for row in by_region]
 
-    by_category = (
-        sales.values('category')
-        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
-        .order_by('category')
-    )
+    by_category = sales.values('category').annotate(total=revenue_sum).order_by('category')
     totals['category_labels'] = [row['category'] for row in by_category]
     totals['category_values'] = [float(row['total']) for row in by_category]
 
+    profit_sum = Sum(F('quantity') * (F('unit_price') - F('cost')), output_field=money, default=0)
+    by_region_profit = sales.values('region').annotate(total=profit_sum).order_by('region')
+    totals['profit_region_values'] = [float(row['total']) for row in by_region_profit]
+
+    totals['bottom_products'] = (
+        sales.values('product').annotate(total=revenue_sum).order_by('total')[:3]
+    )
+
     totals['top_products'] = (
-        sales.values('product')
-        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
-        .order_by('-total')[:10]
+        sales.values('product').annotate(total=revenue_sum).order_by('-total')[:10]
     )
 
     by_month = (
         sales.annotate(month=TruncMonth('order_date'))
         .values('month')
-        .annotate(total=Sum(F('quantity') * F('unit_price'), output_field=money))
+        .annotate(total=revenue_sum)
         .order_by('month')
     )
     totals['month_labels'] = [row['month'].strftime('%b %Y') for row in by_month]
@@ -74,7 +81,7 @@ def home(request):
     return render(request, 'dashboard/home.html', totals)
 
 
-@login_required(login_url='/login/')
+@login_required
 def upload_file(request):
     form = UploadFileForm(request.POST or None, request.FILES or None)
     error = None
@@ -102,6 +109,7 @@ def upload_file(request):
 
     return render(request, 'dashboard/upload.html', {'form': form, 'error': error})
 
+
 def register(request):
     form = UserCreationForm(request.POST or None)
 
@@ -112,21 +120,11 @@ def register(request):
 
     return render(request, 'dashboard/register.html', {'form': form})
 
+
 @login_required
 def export_excel(request):
     sales = Sale.objects.filter(dataset__user=request.user).order_by('order_date')
-
-    filter_form = FilterForm(request.GET)
-    if filter_form.is_valid():
-        data = filter_form.cleaned_data
-        if data['start']:
-            sales = sales.filter(order_date__gte=data['start'])
-        if data['end']:
-            sales = sales.filter(order_date__lte=data['end'])
-        if data['region']:
-            sales = sales.filter(region__iexact=data['region'])
-        if data['category']:
-            sales = sales.filter(category__iexact=data['category'])
+    sales = apply_filters(sales, FilterForm(request.GET))
 
     wb = Workbook()
     ws = wb.active
