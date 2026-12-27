@@ -21,6 +21,17 @@
         </div>
     </form>
 
+    {% if insights %}
+    <div class="alert alert-info mt-3">
+        <h5>Key Insights</h5>
+        <ul class="mb-0">
+            {% for insight in insights %}
+                <li>{{ insight }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
     <div class="row mt-4">
         <div class="col-md-4">
             <div class="card p-3 mb-3">
@@ -43,16 +54,22 @@
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card p-3 mb-3">
                 <p>Profit Margin</p>
                 <h2>{{ profit_margin|floatformat:1 }}%</h2>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card p-3 mb-3">
                 <p>Avg Revenue per Unit</p>
                 <h2>₹{{ avg_unit_revenue|floatformat:"0g" }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 mb-3">
+                <p>Month-over-Month Growth</p>
+                <h2>{% if growth is not None %}{{ growth|floatformat:1 }}%{% else %}N/A{% endif %}</h2>
             </div>
         </div>
     </div>
@@ -231,22 +248,29 @@
     {% endif %}
 
     <div class="card p-3 mb-4">
-        <h4>Monthly Sales Trend</h4>
+        <h4>Monthly Revenue vs Profit</h4>
         <canvas id="monthChart"></canvas>
     </div>
 
     {{ month_labels|json_script:"month-labels" }}
     {{ month_values|json_script:"month-values" }}
+    {{ month_profit_values|json_script:"month-profit-values" }}
 
     <script>
         new Chart(document.getElementById('monthChart'), {
             type: 'line',
             data: {
                 labels: JSON.parse(document.getElementById('month-labels').textContent),
-                datasets: [{
-                    label: 'Revenue (₹)',
-                    data: JSON.parse(document.getElementById('month-values').textContent)
-                }]
+                datasets: [
+                    {
+                        label: 'Revenue (₹)',
+                        data: JSON.parse(document.getElementById('month-values').textContent)
+                    },
+                    {
+                        label: 'Profit (₹)',
+                        data: JSON.parse(document.getElementById('month-profit-values').textContent)
+                    }
+                ]
             },
             options: { scales: { y: { beginAtZero: true } } }
         });

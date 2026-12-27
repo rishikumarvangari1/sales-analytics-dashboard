@@ -78,6 +78,30 @@ def home(request):
 
     totals['filter_form'] = filter_form
 
+    by_month_profit = (
+        sales.annotate(month=TruncMonth('order_date'))
+        .values('month')
+        .annotate(total=profit_sum)
+        .order_by('month')
+    )
+    totals['month_profit_values'] = [float(row['total']) for row in by_month_profit]
+
+    growth = None
+    if len(months) > 1 and months[-2]['total']:
+        growth = (months[-1]['total'] - months[-2]['total']) / months[-2]['total'] * 100
+    totals['growth'] = growth
+
+    insights = []
+    if months:
+        top_region = max(by_region, key=lambda row: row['total'])
+        top_product = totals['top_products'][0]
+        insights.append(f"{top_region['region']} earns the most revenue.")
+        insights.append(f"{top_product['product']} is the top product by revenue.")
+    if growth is not None:
+        direction = 'rose' if growth >= 0 else 'fell'
+        insights.append(f"Revenue {direction} {abs(growth):.1f}% from the previous month.")
+    totals['insights'] = insights
+
     by_category_profit = sales.values('category').annotate(total=profit_sum).order_by('category')
     totals['profit_category_values'] = [float(row['total']) for row in by_category_profit]
 
