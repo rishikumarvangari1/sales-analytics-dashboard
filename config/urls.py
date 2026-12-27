@@ -22,10 +22,16 @@ from dashboard import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',views.home, name='home'),
+    path('', views.home, name='home'),
     path('upload/', views.upload_file, name='upload'),
     path('register/', views.register, name='register'),
-    path('login/', auth_views.LoginView.as_view(template_name='dashboard/login.html'), name='login'),
+    path('login/', auth_views.LoginView.as_view(
+        template_name='dashboard/login.html'
+    ), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
     path('export/', views.export_excel, name='export'),
+
+    # Data Import History
+    path('history/', views.history, name='history'),
+    path('history/delete/<int:dataset_id>/', views.delete_dataset, name='delete_dataset'),
 ]

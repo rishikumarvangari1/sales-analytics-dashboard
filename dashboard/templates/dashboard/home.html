@@ -1,131 +1,262 @@
+
 {% extends 'dashboard/base.html' %}
 
+{% block title %}Sales Overview | Sales Analytics Dashboard{% endblock %}
+
 {% block content %}
+
+<style>
+    @media print {
+        nav,
+        .d-print-none,
+        form {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .card {
+            break-inside: avoid;
+            box-shadow: none !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+    }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
     <h1>Sales Overview</h1>
 
-    <a class="btn btn-success" href="{% url 'export' %}?{{ request.GET.urlencode }}">Export to Excel</a>
-        <button type="button" class="btn btn-outline-dark d-print-none" onclick="window.print()">Save as PDF</button>
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <a class="btn btn-success"
+           href="{% url 'export' %}?{{ request.GET.urlencode }}">
+            Export to Excel
+        </a>
 
-    <form method="get" class="card p-3 mt-3">
-        <div class="row">
-            {% for field in filter_form %}
-                <div class="col-md-3 mb-2">
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {{ field.errors }}
-                </div>
-            {% endfor %}
-        </div>
-        <div>
-            <button type="submit" class="btn btn-primary">Apply</button>
-            <a href="{% url 'home' %}" class="btn btn-secondary">Clear</a>
-        </div>
-    </form>
+        <button type="button"
+                class="btn btn-outline-dark"
+                onclick="window.print()">
+            Save as PDF
+        </button>
 
-    {% if insights %}
-    <div class="alert alert-info mt-3">
-        <h5>Key Insights</h5>
-        <ul class="mb-0">
-            {% for insight in insights %}
-                <li>{{ insight }}</li>
-            {% endfor %}
-        </ul>
+        <button type="button"
+                id="themeButton"
+                class="btn btn-outline-secondary">
+            Dark mode
+        </button>
     </div>
-    {% endif %}
+</div>
 
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Revenue</p>
-                <h2>₹{{ revenue|floatformat:"0g" }}</h2>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Profit</p>
-                <h2>₹{{ profit|floatformat:"0g" }}</h2>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Units Sold</p>
-                <h2>{{ units }}</h2>
-            </div>
-        </div>
-    </div>
-
+<form method="get" class="card p-3 mt-3">
     <div class="row">
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Profit Margin</p>
-                <h2>{{ profit_margin|floatformat:1 }}%</h2>
+        {% for field in filter_form %}
+            <div class="col-md-3 mb-2">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Avg Revenue per Unit</p>
-                <h2>₹{{ avg_unit_revenue|floatformat:"0g" }}</h2>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-3 mb-3">
-                <p>Month-over-Month Growth</p>
-                <h2>{% if growth is not None %}{{ growth|floatformat:1 }}%{% else %}N/A{% endif %}</h2>
-            </div>
-        </div>
+        {% endfor %}
     </div>
 
-    <div class="card p-3 mt-3">
-            {% if latest_month %}
+    <div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+{% if insights %}
+<div class="alert alert-info mt-3">
+    <h5>Key Insights</h5>
+    <ul class="mb-0">
+        {% for insight in insights %}
+            <li>{{ insight }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-md-4">
         <div class="card p-3 mb-3">
-            <h4>Sales Target: {{ latest_month|date:"M Y" }}</h4>
-            <p>₹{{ latest_revenue|floatformat:"0g" }} of ₹{{ target|floatformat:"0g" }} ({{ target_percent }}%)</p>
-            <div class="progress">
-                <div class="progress-bar bg-success" style="width: {{ target_bar }}%;"></div>
-            </div>
+            <p>Revenue</p>
+            <h2>₹{{ revenue|floatformat:"0g" }}</h2>
         </div>
-        {% endif %}
-        <h4>Revenue by Region</h4>
-        <canvas id="regionChart"></canvas>
     </div>
 
-    {{ region_labels|json_script:"region-labels" }}
-    {{ region_values|json_script:"region-values" }}
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        const labels = JSON.parse(document.getElementById('region-labels').textContent);
-        const values = JSON.parse(document.getElementById('region-values').textContent);
-
-        new Chart(document.getElementById('regionChart'), {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{ label: 'Revenue (₹)', data: values }]
-            }
-        });
-    </script>
-
-    <div class="card p-3 mt-3 mb-4 mx-auto" style="max-width: 450px;">
-        <h4>Revenue by Category</h4>
-        <canvas id="categoryChart"></canvas>
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <p>Profit</p>
+            <h2>₹{{ profit|floatformat:"0g" }}</h2>
+        </div>
     </div>
 
-    {{ category_labels|json_script:"category-labels" }}
-    {{ category_values|json_script:"category-values" }}
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <p>Units Sold</p>
+            <h2>{{ units }}</h2>
+        </div>
+    </div>
+</div>
 
-    <script>
-        new Chart(document.getElementById('categoryChart'), {
-            type: 'pie',
-            data: {
-                labels: JSON.parse(document.getElementById('category-labels').textContent),
-                datasets: [{ data: JSON.parse(document.getElementById('category-values').textContent) }]
-            }
-        });
-    </script>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <p>Profit Margin</p>
+            <h2>{{ profit_margin|floatformat:1 }}%</h2>
+        </div>
+    </div>
 
-    <div class="card p-3 mb-4">
-        <h4>Top Products</h4>
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <p>Avg Revenue per Unit</p>
+            <h2>₹{{ avg_unit_revenue|floatformat:"0g" }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <p>Month-over-Month Growth</p>
+            <h2>
+                {% if growth is not None %}
+                    {{ growth|floatformat:1 }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </h2>
+        </div>
+    </div>
+</div>
+
+{% if latest_month %}
+<div class="card p-3 mb-3">
+    <h4>Sales Target: {{ latest_month|date:"M Y" }}</h4>
+
+    <p>
+        ₹{{ latest_revenue|floatformat:"0g" }}
+        of ₹{{ target|floatformat:"0g" }}
+        ({{ target_percent }}%)
+    </p>
+
+    <div class="progress">
+        <progress class="w-100"
+                  max="100"
+                  value="{{ target_bar }}">
+        </progress>
+    </div>
+</div>
+{% endif %}
+
+{% if forecast is not None %}
+<div class="card p-3 mb-3">
+    <p>Estimated Revenue for Next Month</p>
+    <h2>₹{{ forecast|floatformat:"0g" }}</h2>
+    <small>Basic trend estimate from past months, not a guarantee.</small>
+</div>
+{% endif %}
+
+<div class="card p-3 mb-3">
+    <h4>Unusual Sales</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in anomalies %}
+                    <tr>
+                        <td>{{ item.order_id }}</td>
+                        <td>{{ item.order_date|date:"d M Y" }}</td>
+                        <td>{{ item.product }}</td>
+                        <td>₹{{ item.amount|floatformat:"0g" }}</td>
+                        <td>{{ item.type }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">No unusual sales found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card p-3 mt-3">
+    <h4>Revenue by Region</h4>
+    <canvas id="regionChart"></canvas>
+</div>
+
+{{ region_labels|json_script:"region-labels" }}
+{{ region_values|json_script:"region-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = JSON.parse(
+        document.getElementById('region-labels').textContent
+    );
+
+    const values = JSON.parse(
+        document.getElementById('region-values').textContent
+    );
+
+    new Chart(document.getElementById('regionChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: values
+            }]
+        }
+    });
+</script>
+
+<div class="card p-3 mt-3 mb-4 mx-auto" style="max-width: 450px;">
+    <h4>Revenue by Category</h4>
+    <canvas id="categoryChart"></canvas>
+</div>
+
+{{ category_labels|json_script:"category-labels" }}
+{{ category_values|json_script:"category-values" }}
+
+<script>
+    const categoryLabels = JSON.parse(
+        document.getElementById('category-labels').textContent
+    );
+
+    const categoryValues = JSON.parse(
+        document.getElementById('category-values').textContent
+    );
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'pie',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryValues
+            }]
+        }
+    });
+</script>
+
+<div class="card p-3 mb-4">
+    <h4>Top Products</h4>
+
+    <div class="table-responsive">
         <table class="table table-striped">
             <thead>
                 <tr>
@@ -133,6 +264,7 @@
                     <th>Revenue</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for item in top_products %}
                     <tr>
@@ -147,9 +279,12 @@
             </tbody>
         </table>
     </div>
+</div>
 
-    <div class="card p-3 mb-4">
-        <h4>Bottom Products</h4>
+<div class="card p-3 mb-4">
+    <h4>Bottom Products</h4>
+
+    <div class="table-responsive">
         <table class="table table-striped">
             <thead>
                 <tr>
@@ -157,6 +292,7 @@
                     <th>Revenue</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for item in bottom_products %}
                     <tr>
@@ -171,51 +307,74 @@
             </tbody>
         </table>
     </div>
+</div>
 
-    <div class="card p-3 mb-4">
-        <h4>Profit by Region</h4>
-        <canvas id="profitChart"></canvas>
-    </div>
+<div class="card p-3 mb-4">
+    <h4>Profit by Region</h4>
+    <canvas id="profitChart"></canvas>
+</div>
 
-    {{ profit_region_values|json_script:"profit-region-values" }}
+{{ profit_region_values|json_script:"profit-region-values" }}
 
-    <script>
-        new Chart(document.getElementById('profitChart'), {
-            type: 'bar',
-            data: {
-                labels: JSON.parse(document.getElementById('region-labels').textContent),
-                datasets: [{
-                    label: 'Profit (₹)',
-                    data: JSON.parse(document.getElementById('profit-region-values').textContent)
-                }]
-            },
-            options: { scales: { y: { beginAtZero: true } } }
-        });
-    </script>
+<script>
+    new Chart(document.getElementById('profitChart'), {
+        type: 'bar',
+        data: {
+            labels: JSON.parse(
+                document.getElementById('region-labels').textContent
+            ),
+            datasets: [{
+                label: 'Profit (₹)',
+                data: JSON.parse(
+                    document.getElementById('profit-region-values').textContent
+                )
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
 
-    <div class="card p-3 mb-4">
-        <h4>Profit by Category</h4>
-        <canvas id="profitCategoryChart"></canvas>
-    </div>
+<div class="card p-3 mb-4">
+    <h4>Profit by Category</h4>
+    <canvas id="profitCategoryChart"></canvas>
+</div>
 
-    {{ profit_category_values|json_script:"profit-category-values" }}
+{{ profit_category_values|json_script:"profit-category-values" }}
 
-    <script>
-        new Chart(document.getElementById('profitCategoryChart'), {
-            type: 'bar',
-            data: {
-                labels: JSON.parse(document.getElementById('category-labels').textContent),
-                datasets: [{
-                    label: 'Profit (₹)',
-                    data: JSON.parse(document.getElementById('profit-category-values').textContent)
-                }]
-            },
-            options: { scales: { y: { beginAtZero: true } } }
-        });
-    </script>
+<script>
+    new Chart(document.getElementById('profitCategoryChart'), {
+        type: 'bar',
+        data: {
+            labels: JSON.parse(
+                document.getElementById('category-labels').textContent
+            ),
+            datasets: [{
+                label: 'Profit (₹)',
+                data: JSON.parse(
+                    document.getElementById('profit-category-values').textContent
+                )
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
 
-    <div class="card p-3 mb-4">
-        <h4>Units Sold by Product</h4>
+<div class="card p-3 mb-4">
+    <h4>Units Sold by Product</h4>
+
+    <div class="table-responsive">
         <table class="table table-striped">
             <thead>
                 <tr>
@@ -223,6 +382,7 @@
                     <th>Units</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for item in units_by_product %}
                     <tr>
@@ -237,98 +397,125 @@
             </tbody>
         </table>
     </div>
+</div>
 
-    {% if best_month %}
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card p-3 mb-4">
-                <p>Best Month</p>
-                <h2>{{ best_month.month|date:"M Y" }}</h2>
-                <p>₹{{ best_month.total|floatformat:"0g" }}</p>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card p-3 mb-4">
-                <p>Worst Month</p>
-                <h2>{{ worst_month.month|date:"M Y" }}</h2>
-                <p>₹{{ worst_month.total|floatformat:"0g" }}</p>
-            </div>
+{% if best_month %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-3 mb-4">
+            <p>Best Month</p>
+            <h2>{{ best_month.month|date:"M Y" }}</h2>
+            <p>₹{{ best_month.total|floatformat:"0g" }}</p>
         </div>
     </div>
-    {% endif %}
 
-    <div class="card p-3 mb-4">
-        <h4>Monthly Revenue vs Profit</h4>
-        <canvas id="monthChart"></canvas>
+    <div class="col-md-6">
+        <div class="card p-3 mb-4">
+            <p>Worst Month</p>
+            <h2>{{ worst_month.month|date:"M Y" }}</h2>
+            <p>₹{{ worst_month.total|floatformat:"0g" }}</p>
+        </div>
     </div>
+</div>
+{% endif %}
 
-    {{ month_labels|json_script:"month-labels" }}
-    {{ month_values|json_script:"month-values" }}
-    {{ month_profit_values|json_script:"month-profit-values" }}
+<div class="card p-3 mb-4">
+    <h4>Monthly Revenue vs Profit</h4>
+    <canvas id="monthChart"></canvas>
+</div>
 
-    <script>
-        new Chart(document.getElementById('monthChart'), {
-            type: 'line',
-            data: {
-                labels: JSON.parse(document.getElementById('month-labels').textContent),
-                datasets: [
-                    {
-                        label: 'Revenue (₹)',
-                        data: JSON.parse(document.getElementById('month-values').textContent)
-                    },
-                    {
-                        label: 'Profit (₹)',
-                        data: JSON.parse(document.getElementById('month-profit-values').textContent)
-                    }
-                ]
-            },
-            options: { scales: { y: { beginAtZero: true } } }
-        });
-    </script>
+{{ month_labels|json_script:"month-labels" }}
+{{ month_values|json_script:"month-values" }}
+{{ month_profit_values|json_script:"month-profit-values" }}
 
-        <button type="button" id="themeButton" class="btn btn-outline-secondary d-print-none">Dark mode</button>
-
-        <script>
-            const themeButton = document.getElementById('themeButton');
-
-            function setTheme(theme) {
-                document.documentElement.setAttribute('data-bs-theme', theme);
-                themeButton.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-                localStorage.setItem('theme', theme);
+<script>
+    new Chart(document.getElementById('monthChart'), {
+        type: 'line',
+        data: {
+            labels: JSON.parse(
+                document.getElementById('month-labels').textContent
+            ),
+            datasets: [
+                {
+                    label: 'Revenue (₹)',
+                    data: JSON.parse(
+                        document.getElementById('month-values').textContent
+                    )
+                },
+                {
+                    label: 'Profit (₹)',
+                    data: JSON.parse(
+                        document.getElementById('month-profit-values').textContent
+                    )
+                }
+            ]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
             }
+        }
+    });
+</script>
 
-            themeButton.onclick = function () {
-                const current = document.documentElement.getAttribute('data-bs-theme');
-                setTheme(current === 'dark' ? 'light' : 'dark');
-            };
+<script>
+    // Dark mode toggle
+    const themeButton = document.getElementById('themeButton');
 
-            setTheme(localStorage.getItem('theme') || 'light');
-        </script>
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-bs-theme', theme);
 
-    <script>
-        document.querySelectorAll('canvas').forEach(function (canvas) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = 'Download chart';
-            button.className = 'btn btn-sm btn-outline-primary mt-2 align-self-start d-print-none';
+        themeButton.textContent =
+            theme === 'dark' ? 'Light mode' : 'Dark mode';
 
-            button.onclick = function () {
-                const copy = document.createElement('canvas');
-                copy.width = canvas.width;
-                copy.height = canvas.height;
+        localStorage.setItem('theme', theme);
+    }
 
-                const context = copy.getContext('2d');
-                context.fillStyle = '#ffffff';
-                context.fillRect(0, 0, copy.width, copy.height);
-                context.drawImage(canvas, 0, 0);
+    themeButton.addEventListener('click', function () {
+        const currentTheme =
+            document.documentElement.getAttribute('data-bs-theme');
 
-                const link = document.createElement('a');
-                link.download = canvas.id + '.png';
-                link.href = copy.toDataURL('image/png');
-                link.click();
-            };
+        setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
 
-            canvas.parentElement.appendChild(button);
+    setTheme(localStorage.getItem('theme') || 'light');
+</script>
+
+<script>
+    // Download each chart as a PNG image
+    document.querySelectorAll('canvas').forEach(function (canvas) {
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.textContent = 'Download chart';
+        button.className =
+            'btn btn-sm btn-outline-primary mt-2 align-self-start d-print-none';
+
+        button.addEventListener('click', function () {
+            const copy = document.createElement('canvas');
+
+            copy.width = canvas.width;
+            copy.height = canvas.height;
+
+            const context = copy.getContext('2d');
+
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, copy.width, copy.height);
+
+            context.drawImage(canvas, 0, 0);
+
+            const link = document.createElement('a');
+
+            link.download = canvas.id + '.png';
+            link.href = copy.toDataURL('image/png');
+
+            link.click();
         });
-    </script>
+
+        canvas.parentElement.appendChild(button);
+    });
+</script>
+
 {% endblock %}
