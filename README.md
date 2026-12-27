@@ -37,3 +37,14 @@ ORD001,2026-12-01,Laptop,Electronics,South,2,45000,38000
 python manage.py test dashboard
 ```
 **Live demo:** https://sales-analytics-dashboard-bck1.onrender.com
+
+## Analytics Features
+
+- Profit margin and average revenue per unit
+- Month-over-month revenue growth
+- Monthly revenue vs. profit trend
+- Profit by region and by category
+- Top and bottom products by revenue
+- Units sold by product
+- Best and worst revenue month
+- Automatic key insights
