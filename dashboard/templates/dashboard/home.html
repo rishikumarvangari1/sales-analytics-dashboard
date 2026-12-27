@@ -4,6 +4,7 @@
     <h1>Sales Overview</h1>
 
     <a class="btn btn-success" href="{% url 'export' %}?{{ request.GET.urlencode }}">Export to Excel</a>
+        <button type="button" class="btn btn-outline-dark d-print-none" onclick="window.print()">Save as PDF</button>
 
     <form method="get" class="card p-3 mt-3">
         <div class="row">
@@ -75,6 +76,15 @@
     </div>
 
     <div class="card p-3 mt-3">
+            {% if latest_month %}
+        <div class="card p-3 mb-3">
+            <h4>Sales Target: {{ latest_month|date:"M Y" }}</h4>
+            <p>₹{{ latest_revenue|floatformat:"0g" }} of ₹{{ target|floatformat:"0g" }} ({{ target_percent }}%)</p>
+            <div class="progress">
+                <div class="progress-bar bg-success" style="width: {{ target_bar }}%;"></div>
+            </div>
+        </div>
+        {% endif %}
         <h4>Revenue by Region</h4>
         <canvas id="regionChart"></canvas>
     </div>
@@ -273,6 +283,52 @@
                 ]
             },
             options: { scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+
+        <button type="button" id="themeButton" class="btn btn-outline-secondary d-print-none">Dark mode</button>
+
+        <script>
+            const themeButton = document.getElementById('themeButton');
+
+            function setTheme(theme) {
+                document.documentElement.setAttribute('data-bs-theme', theme);
+                themeButton.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+                localStorage.setItem('theme', theme);
+            }
+
+            themeButton.onclick = function () {
+                const current = document.documentElement.getAttribute('data-bs-theme');
+                setTheme(current === 'dark' ? 'light' : 'dark');
+            };
+
+            setTheme(localStorage.getItem('theme') || 'light');
+        </script>
+
+    <script>
+        document.querySelectorAll('canvas').forEach(function (canvas) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Download chart';
+            button.className = 'btn btn-sm btn-outline-primary mt-2 align-self-start d-print-none';
+
+            button.onclick = function () {
+                const copy = document.createElement('canvas');
+                copy.width = canvas.width;
+                copy.height = canvas.height;
+
+                const context = copy.getContext('2d');
+                context.fillStyle = '#ffffff';
+                context.fillRect(0, 0, copy.width, copy.height);
+                context.drawImage(canvas, 0, 0);
+
+                const link = document.createElement('a');
+                link.download = canvas.id + '.png';
+                link.href = copy.toDataURL('image/png');
+                link.click();
+            };
+
+            canvas.parentElement.appendChild(button);
         });
     </script>
 {% endblock %}
