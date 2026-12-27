@@ -48,3 +48,8 @@ python manage.py test dashboard
 - Units sold by product
 - Best and worst revenue month
 - Automatic key insights
+- Monthly sales target tracking
+- Basic next-month revenue forecast
+- PDF report through browser printing
+- Chart downloads as PNG
+- Dark and light mode
