@@ -1,5 +1,6 @@
 ﻿from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, F, DecimalField, Count
+from decimal import Decimal
 from django.shortcuts import render
 
 from .models import Sale
@@ -29,7 +30,7 @@ def low_performing_products(request):
             (item["revenue"] or 0) for item in products
         ) / len(products)
 
-        threshold = average * 0.5
+        threshold = average * Decimal("0.5")
 
         alerts = [
             item for item in products

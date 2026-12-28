@@ -1,18 +1,20 @@
-﻿from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, Count, Avg
 from django.shortcuts import render
+
 from .models import Dataset
+
 
 @login_required
 def dataset_statistics(request):
     datasets = Dataset.objects.filter(user=request.user)
 
-    stats = datasets.aggregate(
-        total_datasets=Count("id"),
-        total_rows=Sum("total_rows"),
-        removed_rows=Sum("removed_rows"),
-        average_rows=Avg("total_rows"),
-    )
+    stats = {
+        "total_datasets": datasets.count(),
+        "total_rows": datasets.aggregate(value=Sum("total_rows"))["value"] or 0,
+        "removed_rows": datasets.aggregate(value=Sum("removed_rows"))["value"] or 0,
+        "average_rows": datasets.aggregate(value=Avg("total_rows"))["value"] or 0,
+    }
 
     return render(
         request,

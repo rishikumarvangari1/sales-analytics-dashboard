@@ -19,10 +19,10 @@ def missing_data_analysis(request):
     total = sales.count()
 
     for label, field in fields.items():
-        missing = sales.filter(
-            Q(**{f"{field}__isnull": True}) |
-            Q(**{f"{field}": ""})
-        ).count()
+        query = Q(**{f"{field}__isnull": True})
+        if field != "order_date":
+            query |= Q(**{field: ""})
+        missing = sales.filter(query).count()
 
         report.append({
             "field": label,
