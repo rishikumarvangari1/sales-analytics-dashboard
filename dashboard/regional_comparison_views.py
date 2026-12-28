@@ -13,7 +13,7 @@ def regional_sales_comparison(request):
     )
 
     regions = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .values("region")
         .annotate(
             revenue=Sum(

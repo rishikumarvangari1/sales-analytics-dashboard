@@ -13,7 +13,7 @@ def automated_report(request):
         output_field=DecimalField(max_digits=18, decimal_places=2)
     )
     rows = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .annotate(month=TruncMonth("order_date"))
         .values("month")
         .annotate(

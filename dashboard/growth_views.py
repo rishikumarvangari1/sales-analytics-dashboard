@@ -9,7 +9,7 @@ from .models import Sale
 
 @login_required
 def sales_growth(request):
-    sales = Sale.objects.filter(dataset__user=request.user)
+    sales = Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
 
     monthly = list(
         sales.annotate(month=TruncMonth("order_date"))

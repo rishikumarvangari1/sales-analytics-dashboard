@@ -9,7 +9,7 @@ def yearly_sales_trends(request):
     money = DecimalField(max_digits=18, decimal_places=2)
 
     trends = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .annotate(year=TruncYear("order_date"))
         .values("year")
         .annotate(

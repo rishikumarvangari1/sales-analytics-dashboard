@@ -12,7 +12,7 @@ def sales_forecast(request):
         output_field=DecimalField(max_digits=18, decimal_places=2)
     )
     monthly = list(
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .annotate(month=TruncMonth("order_date"))
         .values("month")
         .annotate(total=Sum(revenue))

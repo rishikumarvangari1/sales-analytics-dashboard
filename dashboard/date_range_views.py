@@ -33,7 +33,7 @@ def date_range_report(request):
         start, end = end, start
 
     sales = Sale.objects.filter(
-        dataset__user=request.user,
+        dataset__user=request.user, dataset__is_deleted=False,
         order_date__range=(start, end)
     )
     revenue_expression = ExpressionWrapper(

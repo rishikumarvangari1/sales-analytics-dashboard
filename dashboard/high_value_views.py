@@ -8,7 +8,7 @@ def high_value_transactions(request):
     money = DecimalField(max_digits=18, decimal_places=2)
 
     sales = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .annotate(
             transaction_value=F("quantity") * F("unit_price")
         )

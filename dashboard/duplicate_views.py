@@ -8,7 +8,7 @@ def duplicate_transactions(request):
     money = DecimalField(max_digits=18, decimal_places=2)
 
     duplicates = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .values("order_id")
         .annotate(
             occurrences=Count("id"),

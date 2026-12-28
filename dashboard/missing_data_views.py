@@ -5,7 +5,7 @@ from .models import Sale
 
 @login_required
 def missing_data_analysis(request):
-    sales = Sale.objects.filter(dataset__user=request.user)
+    sales = Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
 
     fields = {
         "Order ID": "order_id",

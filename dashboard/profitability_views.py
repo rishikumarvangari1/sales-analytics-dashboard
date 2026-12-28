@@ -13,7 +13,7 @@ def profitability_analysis(request):
     )
 
     products = (
-        Sale.objects.filter(dataset__user=request.user)
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False)
         .values("product", "category")
         .annotate(
             revenue=Sum(F("quantity") * F("unit_price"), output_field=money),

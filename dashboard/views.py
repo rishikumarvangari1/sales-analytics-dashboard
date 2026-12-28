@@ -65,7 +65,7 @@ def home(request):
     filter_form = FilterForm(request.GET or None)
 
     sales = apply_filters(
-        Sale.objects.filter(dataset__user=request.user),
+        Sale.objects.filter(dataset__user=request.user, dataset__is_deleted=False),
         filter_form
     )
 
@@ -603,7 +603,7 @@ def register(request):
 def export_excel(request):
 
     sales = Sale.objects.filter(
-        dataset__user=request.user
+        dataset__user=request.user, dataset__is_deleted=False
     ).order_by('order_date')
 
     sales = apply_filters(
@@ -760,7 +760,7 @@ def advanced_reports(request):
 
     # All sales belonging to the logged-in user
     all_sales = Sale.objects.filter(
-        dataset__user=request.user
+        dataset__user=request.user, dataset__is_deleted=False
     )
 
     # Year-over-year comparison

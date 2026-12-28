@@ -48,7 +48,7 @@ def sales_targets(request):
 
     for target in targets:
         actual = Sale.objects.filter(
-            dataset__user=request.user,
+            dataset__user=request.user, dataset__is_deleted=False,
             order_date__year=target.year,
             order_date__month=target.month
         ).aggregate(

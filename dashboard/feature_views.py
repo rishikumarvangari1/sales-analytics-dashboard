@@ -16,7 +16,7 @@ from .services.product_analytics import (
 
 def get_user_sales(request):
     sales = Sale.objects.filter(
-        dataset__user=request.user
+        dataset__user=request.user, dataset__is_deleted=False
     ).order_by("order_date")
 
     return apply_filters(sales, FilterForm(request.GET))
