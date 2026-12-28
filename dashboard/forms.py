@@ -85,3 +85,15 @@ class FilterForm(forms.Form):
             )
 
         return cleaned_data
+
+
+class DashboardPresetForm(forms.Form):
+    preset = forms.ChoiceField(
+        choices=[
+            ("7", "Last 7 days"),
+            ("30", "Last 30 days"),
+            ("90", "Last 90 days"),
+            ("year", "This year"),
+        ],
+        required=False,
+    )

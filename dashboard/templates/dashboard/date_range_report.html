@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Custom Date-Range Report</h2>
+    <form method="get" class="card card-body mb-3">
+        <label class="form-label">Date preset</label>
+        <select name="preset" class="form-select mb-3">
+            <option value="7" {% if preset == "7" %}selected{% endif %}>Last 7 days</option>
+            <option value="30" {% if preset == "30" %}selected{% endif %}>Last 30 days</option>
+            <option value="90" {% if preset == "90" %}selected{% endif %}>Last 90 days</option>
+            <option value="month" {% if preset == "month" %}selected{% endif %}>This month</option>
+            <option value="year" {% if preset == "year" %}selected{% endif %}>This year</option>
+        </select>
+        <label class="form-label">Start date</label>
+        <input type="date" name="start" class="form-control mb-2" value="{{ start|date:'Y-m-d' }}">
+        <label class="form-label">End date</label>
+        <input type="date" name="end" class="form-control mb-3" value="{{ end|date:'Y-m-d' }}">
+        <button class="btn btn-primary" type="submit">Generate report</button>
+    </form>
+    <p><strong>Period:</strong> {{ start }} to {{ end }}</p>
+    <div class="row g-3">
+        <div class="col-md-4"><div class="card card-body"><h6>Revenue</h6><h3>{{ revenue|floatformat:2 }}</h3></div></div>
+        <div class="col-md-4"><div class="card card-body"><h6>Units Sold</h6><h3>{{ units }}</h3></div></div>
+        <div class="col-md-4"><div class="card card-body"><h6>Transactions</h6><h3>{{ transactions }}</h3></div></div>
+    </div>
+</div>
+{% endblock %}

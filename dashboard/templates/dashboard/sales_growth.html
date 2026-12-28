@@ -1,0 +1,59 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2>Sales Growth Analysis</h2>
+    <p class="text-muted">Month-over-month revenue growth.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Revenue</th>
+                        <th>Previous Month</th>
+                        <th>Growth</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in growth_data %}
+                    <tr>
+                        <td>{{ item.month|date:"F Y" }}</td>
+                        <td>{{ item.revenue|floatformat:2 }}</td>
+                        <td>
+                            {% if item.previous != None %}
+                                {{ item.previous|floatformat:2 }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.growth != None %}
+                                {% if item.growth >= 0 %}
+                                    <span class="text-success">
+                                        +{{ item.growth }}%
+                                    </span>
+                                {% else %}
+                                    <span class="text-danger">
+                                        {{ item.growth }}%
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            No sales data available.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2>Dataset Statistics</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Total Datasets</h6>
+                <h3>{{ stats.total_datasets|default:0 }}</h3>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Total Rows</h6>
+                <h3>{{ stats.total_rows|default:0 }}</h3>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Removed Rows</h6>
+                <h3>{{ stats.removed_rows|default:0 }}</h3>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body">
+                <h6>Average Rows</h6>
+                <h3>{{ stats.average_rows|floatformat:2|default:0 }}</h3>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr><th>Dataset</th><th>Rows</th><th>Removed</th><th>Uploaded</th></tr>
+                </thead>
+                <tbody>
+                    {% for dataset in datasets %}
+                    <tr>
+                        <td>{{ dataset.file_name }}</td>
+                        <td>{{ dataset.total_rows }}</td>
+                        <td>{{ dataset.removed_rows }}</td>
+                        <td>{{ dataset.uploaded_at }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No datasets available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

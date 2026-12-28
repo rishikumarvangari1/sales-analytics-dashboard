@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+<h2>Deleted Datasets</h2>
+{% for item in datasets %}
+<div class="card mb-2"><div class="card-body d-flex justify-content-between">
+<div><strong>{{ item.file_name }}</strong><br><small>Deleted: {{ item.deleted_at }}</small></div>
+<form method="post" action="{% url 'restore_dataset' item.id %}">
+{% csrf_token %}
+<button class="btn btn-success btn-sm" type="submit">Restore</button>
+</form>
+</div></div>
+{% empty %}
+<p>No deleted datasets.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Product Basket Analysis</h2>
+    <p>Discover products frequently purchased together.</p>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Total Orders Analyzed</h5>
+                <h3>{{ total_orders }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Product Pairs Found</h5>
+                <h3>{{ total_pairs }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <h4>Most Frequently Purchased Together</h4>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product 1</th>
+                        <th>Product 2</th>
+                        <th>Orders Together</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in results %}
+                    <tr>
+                        <td>{{ item.product_a }}</td>
+                        <td>{{ item.product_b }}</td>
+                        <td>{{ item.orders }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3">No product pairs found. Upload orders containing multiple products.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card p-4">
+        <h2>Executive PDF Report</h2>
+        <p>Generate a downloadable report containing revenue, cost, profit,
+        transaction totals, and the top 10 products.</p>
+        <a href="{% url 'executive_pdf_report' %}" class="btn btn-primary">
+            Download Executive PDF Report
+        </a>
+    </div>
+</div>
+{% endblock %}

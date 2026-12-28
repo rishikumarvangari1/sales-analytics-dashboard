@@ -1,0 +1,31 @@
+﻿{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <h2>Product Profitability Analysis</h2>
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th><th>Category</th>
+                        <th>Revenue</th><th>Total Cost</th><th>Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in products %}
+                    <tr>
+                        <td>{{ item.product }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.revenue|floatformat:2 }}</td>
+                        <td>{{ item.total_cost|floatformat:2 }}</td>
+                        <td>{{ item.profit|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No sales data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

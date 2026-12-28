@@ -1,0 +1,102 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <h2 class="mb-4">Monthly Sales Target Management</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Create or Update Monthly Target</h4>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Year</label>
+                        <input type="number" name="year"
+                               class="form-control"
+                               min="2000" max="2100"
+                               value="{{ current_year }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Month</label>
+                        <input type="number" name="month"
+                               class="form-control"
+                               min="1" max="12"
+                               value="{{ current_month }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Target Amount</label>
+                        <input type="number" name="target_amount"
+                               class="form-control"
+                               min="0.01" step="0.01" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    Save Monthly Target
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>Target Achievement History</h4>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Month</th>
+                            <th>Target</th>
+                            <th>Actual Revenue</th>
+                            <th>Achievement</th>
+                            <th>Remaining</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for item in results %}
+                        <tr>
+                            <td>{{ item.target.year }}</td>
+                            <td>{{ item.target.month }}</td>
+                            <td>{{ item.target.target_amount }}</td>
+                            <td>{{ item.actual|floatformat:2 }}</td>
+                            <td>{{ item.percentage }}%</td>
+                            <td>{{ item.remaining|floatformat:2 }}</td>
+                            <td>
+                                {% if item.achieved %}
+                                    <span class="badge bg-success">Achieved</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                No sales targets created yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

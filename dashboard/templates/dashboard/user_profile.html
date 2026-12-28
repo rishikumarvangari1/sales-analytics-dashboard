@@ -1,0 +1,18 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2>User Profile</h2>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <p><strong>Username:</strong> {{ profile_user.username }}</p>
+            <p><strong>Email:</strong> {{ profile_user.email|default:"Not provided" }}</p>
+            <p><strong>First name:</strong> {{ profile_user.first_name|default:"Not provided" }}</p>
+            <p><strong>Last name:</strong> {{ profile_user.last_name|default:"Not provided" }}</p>
+            <p><strong>Account created:</strong> {{ profile_user.date_joined }}</p>
+            <p><strong>Last login:</strong> {{ profile_user.last_login|default:"Not available" }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

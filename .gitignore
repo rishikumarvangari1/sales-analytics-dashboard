@@ -2,4 +2,10 @@ venv/
 __pycache__/
 *.pyc
 db.sqlite3
+.envvenv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.zip
+staticfiles/
 .env

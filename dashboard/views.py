@@ -664,7 +664,7 @@ def export_excel(request):
 def history(request):
 
     datasets = (
-        Dataset.objects.filter(user=request.user)
+        Dataset.objects.filter(user=request.user, is_deleted=False)
         .annotate(rows=Count('sales'))
         .order_by('-uploaded_at')
     )
@@ -692,6 +692,236 @@ def delete_dataset(request, dataset_id):
         user=request.user
     )
 
-    dataset.delete()
+    from django.utils import timezone
+
+    dataset.is_deleted = True
+    dataset.deleted_at = timezone.now()
+    dataset.save(update_fields=['is_deleted', 'deleted_at'])
 
     return redirect('history')
+
+
+# --------------------------------------------------
+# ADVANCED REPORTS
+# --------------------------------------------------
+
+
+@login_required
+def advanced_reports(request):
+
+    money = DecimalField(max_digits=14, decimal_places=2)
+
+    revenue_sum = Sum(
+        F('quantity') * F('unit_price'),
+        output_field=money,
+        default=0
+    )
+
+    profit_sum = Sum(
+        F('quantity') * (F('unit_price') - F('cost')),
+        output_field=money,
+        default=0
+    )
+
+    # Get only the logged-in user's datasets
+    datasets = Dataset.objects.filter(
+        user=request.user
+    ).order_by('-uploaded_at')
+
+    selected_ids = request.GET.getlist('datasets')
+
+    if selected_ids:
+        selected_datasets = datasets.filter(id__in=selected_ids)
+    else:
+        selected_datasets = datasets
+
+    # Dataset comparison
+    comparison = []
+
+    for dataset in selected_datasets:
+
+        dataset_sales = Sale.objects.filter(dataset=dataset)
+
+        result = dataset_sales.aggregate(
+            revenue=revenue_sum,
+            profit=profit_sum,
+            units=Sum('quantity', default=0),
+            orders=Count('order_id', distinct=True)
+        )
+
+        comparison.append({
+            'name': dataset.file_name,
+            'uploaded_at': dataset.uploaded_at,
+            'revenue': result['revenue'],
+            'profit': result['profit'],
+            'units': result['units'],
+            'orders': result['orders']
+        })
+
+    # All sales belonging to the logged-in user
+    all_sales = Sale.objects.filter(
+        dataset__user=request.user
+    )
+
+    # Year-over-year comparison
+    yearly_data = (
+        all_sales
+        .values('order_date__year')
+        .annotate(
+            revenue=revenue_sum,
+            profit=profit_sum,
+            units=Sum('quantity', default=0)
+        )
+        .order_by('order_date__year')
+    )
+
+    yearly_comparison = list(yearly_data)
+
+    for index, row in enumerate(yearly_comparison):
+
+        row['growth'] = None
+
+        if index > 0:
+            previous = yearly_comparison[index - 1]['revenue']
+
+            if previous:
+                row['growth'] = float(
+                    (row['revenue'] - previous)
+                    / previous * 100
+                )
+
+    # Quarter-over-quarter comparison
+    quarterly_data = (
+        all_sales
+        .values(
+            'order_date__year',
+            'order_date__quarter'
+        )
+        .annotate(
+            revenue=revenue_sum,
+            profit=profit_sum,
+            units=Sum('quantity', default=0)
+        )
+        .order_by(
+            'order_date__year',
+            'order_date__quarter'
+        )
+    )
+
+    quarterly_comparison = list(quarterly_data)
+
+    for index, row in enumerate(quarterly_comparison):
+
+        row['growth'] = None
+
+        if index > 0:
+            previous = quarterly_comparison[index - 1]['revenue']
+
+            if previous:
+                row['growth'] = float(
+                    (row['revenue'] - previous)
+                    / previous * 100
+                )
+
+    # Monthly sales seasonality heatmap
+    monthly_data = (
+        all_sales
+        .values(
+            'order_date__year',
+            'order_date__month'
+        )
+        .annotate(revenue=revenue_sum)
+        .order_by(
+            'order_date__year',
+            'order_date__month'
+        )
+    )
+
+    month_names = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ]
+
+    seasonality = {}
+
+    for row in monthly_data:
+
+        year = row['order_date__year']
+        month = row['order_date__month']
+
+        if year not in seasonality:
+            seasonality[year] = [Decimal('0')] * 12
+
+        seasonality[year][month - 1] = row['revenue']
+
+    max_monthly_revenue = max(
+        (
+            revenue
+            for revenues in seasonality.values()
+            for revenue in revenues
+        ),
+        default=Decimal('0')
+    )
+
+    seasonality_heatmap = []
+
+    for year, revenues in sorted(seasonality.items()):
+
+        months = []
+
+        for index, revenue in enumerate(revenues):
+
+            level = 0
+
+            if max_monthly_revenue > 0 and revenue > 0:
+                level = min(
+                    5,
+                    int(
+                        revenue / max_monthly_revenue * 5
+                    )
+                )
+
+            months.append({
+                'name': month_names[index],
+                'revenue': revenue,
+                'level': level
+            })
+
+        seasonality_heatmap.append({
+            'year': year,
+            'months': months
+        })
+
+    # Template context
+    context = {
+        'datasets': datasets,
+        'selected_ids': [str(value) for value in selected_ids],
+        'comparison': comparison,
+        'yearly_comparison': yearly_comparison,
+        'quarterly_comparison': quarterly_comparison,
+        'seasonality_heatmap': seasonality_heatmap,
+    }
+
+    return render(
+        request,
+        'dashboard/reports.html',
+        context
+    )
+
+
+def apply_dashboard_preset(sales, preset):
+    from datetime import timedelta
+    from django.utils import timezone
+
+    today = timezone.localdate()
+
+    if preset in ("7", "30", "90"):
+        start_date = today - timedelta(days=int(preset) - 1)
+        return sales.filter(order_date__date__gte=start_date, order_date__date__lte=today)
+
+    if preset == "year":
+        return sales.filter(
+            order_date__year=today.year
+        )
+
+    return sales

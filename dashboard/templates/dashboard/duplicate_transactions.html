@@ -1,0 +1,39 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2>Duplicate Transaction Detection</h2>
+    <p class="text-muted">Order IDs appearing more than once.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Occurrences</th>
+                        <th>Combined Revenue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in duplicates %}
+                    <tr>
+                        <td>{{ item.order_id }}</td>
+                        <td>{{ item.occurrences }}</td>
+                        <td>{{ item.revenue|floatformat:2 }}</td>
+                        <td><span class="badge bg-warning text-dark">Duplicate</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            No duplicate transactions found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -104,5 +104,32 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-</body>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("canvas").forEach(function (canvas, index) {
+        if (canvas.dataset.downloadButtonAdded) return;
+        canvas.dataset.downloadButtonAdded = "true";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-sm btn-outline-primary mt-2 mb-3";
+        button.textContent = "Download Chart PNG";
+
+        button.addEventListener("click", function () {
+            try {
+                const link = document.createElement("a");
+                link.download = "sales-chart-" + (index + 1) + ".png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            } catch (error) {
+                alert("Unable to export this chart. Please check whether the chart canvas is exportable.");
+            }
+        });
+
+        canvas.insertAdjacentElement("afterend", button);
+    });
+});
+</script>
+\n</body>
 </html>

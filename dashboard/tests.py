@@ -106,9 +106,9 @@ class DashboardTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertFalse(
-            Dataset.objects.filter(id=dataset.id).exists()
-        )
+        dataset.refresh_from_db()
+        self.assertTrue(dataset.is_deleted)
+        self.assertIsNotNone(dataset.deleted_at)
 
     def test_cannot_delete_another_users_dataset(self):
         self.client.force_login(self.user)

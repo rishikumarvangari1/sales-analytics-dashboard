@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Sales Anomaly Detection</h2>
+    <p>Identify daily sales values that differ significantly from the average.</p>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Average Daily Revenue</h5>
+                <h3>{{ average }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Days Analyzed</h5>
+                <h3>{{ days_analyzed }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <h4>Detected Anomalies</h4>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Daily Revenue</th>
+                        <th>Average Revenue</th>
+                        <th>Deviation Score</th>
+                        <th>Detection</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in anomalies %}
+                    <tr>
+                        <td>{{ item.date }}</td>
+                        <td>{{ item.revenue }}</td>
+                        <td>{{ item.average }}</td>
+                        <td>{{ item.score }}</td>
+                        <td>{{ item.kind }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">No significant anomalies detected. More daily sales data may be needed.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Detection threshold: at least 2 standard deviations from the daily average.</small>
+    </div>
+</div>
+{% endblock %}

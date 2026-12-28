@@ -1,0 +1,56 @@
+﻿{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2>Low-Performing Product Alerts</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <p>Products earning less than 50% of average product revenue.</p>
+            <h5>Average Product Revenue:
+                {{ average_revenue|floatformat:2 }}
+            </h5>
+            <h5>Total Products: {{ total_products }}</h5>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Units Sold</th>
+                        <th>Revenue</th>
+                        <th>Orders</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in alerts %}
+                    <tr>
+                        <td>{{ item.product }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.units_sold }}</td>
+                        <td>{{ item.revenue|floatformat:2 }}</td>
+                        <td>{{ item.order_count }}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                Review Required
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            No low-performing products found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

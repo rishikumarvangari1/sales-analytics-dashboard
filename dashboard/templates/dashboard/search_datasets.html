@@ -1,0 +1,53 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2>Search Datasets</h2>
+
+    <form method="get" class="mb-4">
+        <div class="input-group">
+            <input type="search" name="q" class="form-control"
+                   placeholder="Search dataset filename..."
+                   value="{{ query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Uploaded</th>
+                        <th>Total Rows</th>
+                        <th>Removed Rows</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dataset in datasets %}
+                    <tr>
+                        <td>
+    <form method="post" action="{% url 'rename_dataset' dataset.id %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="text" name="file_name" value="{{ dataset.file_name }}" class="form-control form-control-sm" maxlength="255" required>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Rename</button>
+    </form>
+</td>
+                        <td>{{ dataset.uploaded_at }}</td>
+                        <td>{{ dataset.total_rows }}</td>
+                        <td>{{ dataset.removed_rows }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            No datasets found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

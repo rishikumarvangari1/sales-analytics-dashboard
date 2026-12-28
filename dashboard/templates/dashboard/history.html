@@ -32,6 +32,11 @@
 
                 <tbody>
                     {% for dataset in datasets %}
+<form method="post" action="{% url 'soft_delete_dataset' dataset.id %}">
+{% csrf_token %}
+<button type="submit" class="btn btn-warning btn-sm">Move to Recycle Bin</button>
+</form>
+
                         <tr>
                             <td>{{ dataset.file_name }}</td>
 

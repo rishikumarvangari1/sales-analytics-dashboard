@@ -1,0 +1,254 @@
+ 
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Advanced Reports{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <h1 class="mb-4">Advanced Sales Reports</h1>
+
+    <!-- Additional Report Downloads -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Download Sales Reports</h4>
+            <p class="text-muted">
+                Export your sales records using the available report formats.
+            </p>
+            <a href="{% url 'export_csv' %}" class="btn btn-success me-2">
+                Download CSV
+            </a>
+            <a href="{% url 'export_pdf' %}" class="btn btn-danger me-2">
+                Download PDF
+            </a>
+            <a href="{% url 'product_analytics_api' %}" class="btn btn-primary me-2">
+                Product Analytics
+            </a>
+            <a href="{% url 'regional_analytics_api' %}" class="btn btn-secondary">
+                Regional Analytics
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Dataset Comparison -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Multiple Dataset Comparison</h4>
+
+            <form method="get">
+                <label class="form-label">Select datasets to compare</label>
+
+                <select name="datasets" class="form-select mb-3" multiple size="5">
+                    {% for dataset in datasets %}
+                    <option value="{{ dataset.id }}"
+                        {% if dataset.id|stringformat:"s" in selected_ids %}selected{% endif %}>
+                        {{ dataset.file_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button class="btn btn-primary">Compare Datasets</button>
+                <a href="{% url 'reports' %}" class="btn btn-secondary">Reset</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dataset Performance -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Dataset Performance</h4>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Dataset</th>
+                            <th>Upload Date</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Units</th>
+                            <th>Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in comparison %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.uploaded_at|date:"d M Y" }}</td>
+                            <td>{{ row.revenue|floatformat:2 }}</td>
+                            <td>{{ row.profit|floatformat:2 }}</td>
+                            <td>{{ row.units }}</td>
+                            <td>{{ row.orders }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No datasets available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yearly Comparison -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Year-over-Year Comparison</h4>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Units Sold</th>
+                            <th>Growth</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in yearly_comparison %}
+                        <tr>
+                            <td>{{ row.order_date__year }}</td>
+                            <td>{{ row.revenue|floatformat:2 }}</td>
+                            <td>{{ row.profit|floatformat:2 }}</td>
+                            <td>{{ row.units }}</td>
+                            <td>
+                                {% if row.growth != None %}
+                                    {{ row.growth|floatformat:2 }}%
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No yearly data available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quarterly Comparison -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Quarter-over-Quarter Comparison</h4>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Quarter</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Units Sold</th>
+                            <th>Growth</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in quarterly_comparison %}
+                        <tr>
+                            <td>{{ row.order_date__year }}</td>
+                            <td>Q{{ row.order_date__quarter }}</td>
+                            <td>{{ row.revenue|floatformat:2 }}</td>
+                            <td>{{ row.profit|floatformat:2 }}</td>
+                            <td>{{ row.units }}</td>
+                            <td>
+                                {% if row.growth != None %}
+                                    {{ row.growth|floatformat:2 }}%
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No quarterly data available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Seasonality Heatmap -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4 class="mb-2">Sales Seasonality Heatmap</h4>
+
+            <p class="text-muted">
+                Monthly revenue distribution across different years.
+                Darker cells indicate higher revenue.
+            </p>
+
+            <style>
+                .heatmap-cell {
+                    min-width: 75px;
+                    padding: 12px 5px !important;
+                    text-align: center;
+                    border: 3px solid white;
+                    border-radius: 5px;
+                }
+
+                .heat-0 { background-color: #f1f3f5; }
+                .heat-1 { background-color: #d1e7dd; }
+                .heat-2 { background-color: #a3cfbb; }
+                .heat-3 { background-color: #75b798; }
+                .heat-4 { background-color: #479f76; color: white; }
+                .heat-5 { background-color: #146c43; color: white; }
+
+                .heatmap-table {
+                    min-width: 1000px;
+                }
+            </style>
+
+            <div class="table-responsive">
+                <table class="table heatmap-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            {% for month in seasonality_heatmap.0.months %}
+                                <th class="text-center">{{ month.name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in seasonality_heatmap %}
+                        <tr>
+                            <th>{{ row.year }}</th>
+
+                            {% for month in row.months %}
+                            <td class="heatmap-cell heat-{{ month.level }}"
+                                title="{{ month.name }} {{ row.year }}: {{ month.revenue|floatformat:2 }}">
+                                <strong>{{ month.revenue|floatformat:0 }}</strong>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="13" class="text-center">
+                                No monthly sales data available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

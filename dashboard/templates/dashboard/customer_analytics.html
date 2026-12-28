@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Customer / Order Analytics</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card card-body"><h6>Total Orders</h6><h3>{{ total_orders }}</h3></div></div>
+        <div class="col-md-4"><div class="card card-body"><h6>Units Sold</h6><h3>{{ total_units }}</h3></div></div>
+        <div class="col-md-4"><div class="card card-body"><h6>Revenue</h6><h3>{{ total_revenue|floatformat:2 }}</h3></div></div>
+    </div>
+    <h4>Top 50 Order IDs by Revenue</h4>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Order ID</th><th>Rows</th><th>Units</th><th>Revenue</th></tr></thead>
+            <tbody>
+            {% for item in customers %}
+            <tr><td>{{ item.order_id }}</td><td>{{ item.orders }}</td><td>{{ item.units }}</td><td>{{ item.revenue|floatformat:2 }}</td></tr>
+            {% empty %}
+            <tr><td colspan="4">No sales data available.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

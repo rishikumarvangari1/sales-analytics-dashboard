@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>ABC Product Analysis</h2>
+    <p>Classify products by their contribution to total sales revenue.</p>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Total Revenue</h5>
+                <h3>{{ total_revenue }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Products Analyzed</h5>
+                <h3>{{ product_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Revenue</th>
+                        <th>Revenue Share (%)</th>
+                        <th>Cumulative (%)</th>
+                        <th>Class</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in results %}
+                    <tr>
+                        <td>{{ item.product }}</td>
+                        <td>{{ item.revenue }}</td>
+                        <td>{{ item.percentage }}</td>
+                        <td>{{ item.cumulative }}</td>
+                        <td><strong>{{ item.category }}</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No sales data available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">ABC thresholds: A up to 80%, B up to 95%, C remainder.</small>
+    </div>
+</div>
+{% endblock %}

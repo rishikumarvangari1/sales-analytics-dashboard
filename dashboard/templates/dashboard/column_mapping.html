@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% load custom_filters %}
+{% block content %}
+<div class="container mt-4">
+<h2>CSV Column Mapping</h2>
+<form method="post" enctype="multipart/form-data" class="card card-body mb-4">
+{% csrf_token %}
+<label class="form-label">Choose CSV file</label>
+<input class="form-control mb-3" type="file" name="csv_file" accept=".csv" required>
+<button class="btn btn-primary" type="submit">Preview CSV</button>
+</form>
+{% if headers %}
+<h4>Map CSV columns</h4>
+<form method="post" enctype="multipart/form-data" class="card card-body">
+{% csrf_token %}
+<p class="text-muted">Upload the same CSV again to validate your selections.</p>
+<label class="form-label">Re-select the same CSV file</label>
+<input class="form-control mb-3" type="file"
+       name="csv_file" accept=".csv" required>
+
+{% for field in fields %}
+<label class="form-label">{{ field|title }}</label>
+<select class="form-select mb-2" name="{{ field }}">
+<option value="">-- Select column --</option>
+{% for header in headers %}
+<option value="{{ header }}" {% if mapping and mapping|get_item:field == header %}selected{% endif %}>{{ header }}</option>
+{% endfor %}
+</select>
+{% endfor %}
+<input type="hidden" name="mapping_only" value="1">
+<button class="btn btn-success mt-2" type="submit">Validate Mapping</button>
+</form>
+<h4 class="mt-4">First five data rows</h4>
+<div class="table-responsive"><table class="table table-sm table-striped">
+<thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in preview %}<tr>{% for header in headers %}<td>{{ row|get_item:header }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+</div>
+{% endblock %}
