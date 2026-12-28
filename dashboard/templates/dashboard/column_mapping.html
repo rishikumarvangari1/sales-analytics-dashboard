@@ -1,4 +1,4 @@
-{% extends "dashboard/base.html" %}
+﻿{% extends "dashboard/base.html" %}
 {% load custom_filters %}
 {% block content %}
 <div class="container mt-4">
@@ -13,7 +13,7 @@
 <h4>Map CSV columns</h4>
 <form method="post" enctype="multipart/form-data" class="card card-body">
 {% csrf_token %}
-<p class="text-muted">Upload the same CSV again to validate your selections.</p>
+<p class="text-muted">Upload the same CSV again, map all required fields, and import valid records.</p>
 <label class="form-label">Re-select the same CSV file</label>
 <input class="form-control mb-3" type="file"
        name="csv_file" accept=".csv" required>
@@ -28,7 +28,7 @@
 </select>
 {% endfor %}
 <input type="hidden" name="mapping_only" value="1">
-<button class="btn btn-success mt-2" type="submit">Validate Mapping</button>
+<button class="btn btn-success mt-2" type="submit">Import Mapped CSV</button>
 </form>
 <h4 class="mt-4">First five data rows</h4>
 <div class="table-responsive"><table class="table table-sm table-striped">
@@ -38,3 +38,4 @@
 {% endif %}
 </div>
 {% endblock %}
+

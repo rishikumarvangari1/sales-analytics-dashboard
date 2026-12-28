@@ -3,7 +3,10 @@ import io
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.shortcuts import render
+
+from .views import upload_file
 
 REQUIRED_FIELDS = [
     "order_id", "order_date", "product", "category",
@@ -31,7 +34,8 @@ def csv_column_mapping(request):
                 content = uploaded.read().decode("utf-8-sig")
                 reader = csv.DictReader(io.StringIO(content))
                 headers = reader.fieldnames or []
-                preview = list(reader)[:5]
+                rows = list(reader)
+                preview = rows[:5]
 
                 if not headers:
                     messages.error(request, "The CSV has no column headers.")
@@ -43,23 +47,30 @@ def csv_column_mapping(request):
                         for field in REQUIRED_FIELDS
                     }
 
-                    if request.POST.get("mapping_only") == "1":
-                        if not all(mapping.values()):
-                            messages.error(request, "Map every required field.")
-                        elif any(value not in headers for value in mapping.values()):
-                            messages.error(request, "Select only columns present in the CSV.")
-                        elif len(set(mapping.values())) != len(mapping):
-                            messages.error(request, "Each required field must use a different CSV column.")
-                        else:
-                            messages.success(
-                                request,
-                                "Column mapping validated successfully. Preview only; no records were imported."
-                            )
-                    else:
+                    if request.POST.get("mapping_only") != "1":
                         messages.info(
                             request,
                             "CSV preview loaded. Select a column for every required field."
                         )
+                    elif not all(mapping.values()):
+                        messages.error(request, "Map every required field.")
+                    elif any(value not in headers for value in mapping.values()):
+                        messages.error(request, "Select only columns present in the CSV.")
+                    elif len(set(mapping.values())) != len(mapping):
+                        messages.error(request, "Each required field must use a different CSV column.")
+                    else:
+                        output = io.StringIO()
+                        writer = csv.writer(output)
+                        writer.writerow(REQUIRED_FIELDS)
+                        for row in rows:
+                            writer.writerow([row[mapping[field]] for field in REQUIRED_FIELDS])
+
+                        request.FILES["file"] = SimpleUploadedFile(
+                            uploaded.name,
+                            output.getvalue().encode("utf-8"),
+                            content_type="text/csv",
+                        )
+                        return upload_file(request)
 
             except (UnicodeDecodeError, csv.Error):
                 messages.error(
